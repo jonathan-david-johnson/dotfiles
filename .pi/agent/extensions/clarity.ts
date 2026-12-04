@@ -1,1 +1,1 @@
-/Users/jdj/pi-clarity/clarity.ts
+/Users/jdj/code/pi-clarity/clarity.ts

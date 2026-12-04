@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Push this Mac's pi config to the host "pop" (ssh alias).
 #
-# Synced:   extensions, agents, skills, themes, prompts, models.json, the
-#           pi-clarity repo, shared keys in settings.json, and the MCP servers
-#           in mcp.json that work off-Mac (see MCP_SKIP).
-# Symlinks (skills point into other repos) are copied as real files.
+# Synced:   extensions, agents, themes, prompts, models.json, ~/.agents/skills,
+#           the pi-clarity repo, shared keys in settings.json, and the MCP
+#           servers in mcp.json that work off-Mac (see MCP_SKIP).
+# Symlinks (each skill points into a repo under ~/code) are copied as real files.
 # Not sent: auth.json and mcp-auth.json (logins; run 'pi mcp login <name>' on
 #           pop), sessions, trust.json,
 #           and the pop-only settings keys listed in merge_settings below.
@@ -12,7 +12,7 @@
 # Additive: nothing is deleted on pop, except that the extensions in
 # POP_SKIP are never sent (they were deliberately removed from pop).
 #
-# Run after you change anything under ~/.pi/agent or ~/pi-clarity:
+# Run after you change anything under ~/.pi/agent, ~/.agents/skills or ~/code/pi-clarity:
 #   ~/.pi/scripts/sync-to-pop.sh          # do it
 #   ~/.pi/scripts/sync-to-pop.sh -n       # dry run (rsync only; settings merge is printed, not written)
 set -euo pipefail
@@ -33,17 +33,21 @@ RS=(rsync -rLt --itemize-changes $DRY)
 echo "== extensions"
 "${RS[@]}" "${EXCL[@]}" "$SRC/extensions/" "$HOST:.pi/agent/extensions/"
 
-echo "== agents, skills, themes, prompts"
-for d in agents skills themes prompts; do
+echo "== agents, themes, prompts"
+for d in agents themes prompts; do
   ssh "$HOST" "mkdir -p ~/.pi/agent/$d"
   "${RS[@]}" --exclude .DS_Store "$SRC/$d/" "$HOST:.pi/agent/$d/"
 done
+
+echo "== skills (~/.agents/skills)"
+ssh "$HOST" "mkdir -p ~/.agents/skills"
+"${RS[@]}" --exclude .DS_Store "$HOME/.agents/skills/" "$HOST:.agents/skills/"
 
 echo "== models.json"
 "${RS[@]}" "$SRC/models.json" "$HOST:.pi/agent/models.json"
 
 echo "== pi-clarity (extension target + skill)"
-"${RS[@]}" --exclude .git --exclude logs --exclude .DS_Store "$HOME/pi-clarity/" "$HOST:pi-clarity/"
+"${RS[@]}" --exclude .git --exclude logs --exclude .DS_Store "$HOME/code/pi-clarity/" "$HOST:pi-clarity/"
 [[ -z "$DRY" ]] && ssh "$HOST" 'ln -sfn ~/pi-clarity/clarity.ts ~/.pi/agent/extensions/clarity.ts'
 
 echo "== settings.json"
