@@ -44,6 +44,11 @@ setup, the diagnostic script, and the known failure modes.
   must match the installed Chrome version, because the shared profile
   (`~/.claude/playwright-profile`) rejects an older browser. After a Chrome update, quit
   the agent browser and run [scripts/rebuild-chrome-agent.sh](scripts/rebuild-chrome-agent.sh).
+- **bridge-reload** ([agent/extensions/bridge-reload.ts](agent/extensions/bridge-reload.ts))
+  — lets the Pi Bridge MCP tool `pi_bridge_reload_session` run `/reload` in a session.
+  Polls `~/.pi-bridge/reload/<session-id>.req`, reloads when Pi is idle (after `agent_settled`
+  if busy), then writes `<session-id>.ack`. Sessions started before this extension existed must
+  be reloaded by hand once. Details: `~/code/mcps/pi_bridge_mcp/README.md`.
 
 ## Skills we don't vendor
 
