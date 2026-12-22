@@ -20,12 +20,12 @@ upgrade pi.
 
 ## Todo
 
-Open work is tracked in [todo.md](todo.md). Supplemental detail for individual items lives in its own file, linked from the todo entry.
+Track open work in [docs/todo.md](docs/todo.md) and link each item to its plan in `docs/`. Keep deferred ideas in [docs/future.md](docs/future.md).
 
 ## Theme
 
 Colors come from three layers: Ghostty, Herdr, and pi. Ghostty has two config
-files, and the second one overrides the first. See [theme.md](theme.md) for the
+files, and the second one overrides the first. See [docs/theme.md](docs/theme.md) for the
 setup, the diagnostic script, and the known failure modes.
 
 ## Custom extensions

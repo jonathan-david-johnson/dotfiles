@@ -31,3 +31,9 @@ cd ~/.pi && git pull
 ```
 
 Changes take effect after `/reload` or restarting pi.
+
+## Documentation
+
+- [Open work](docs/todo.md) and [future ideas](docs/future.md)
+- [Compaction implementation and validation plan](docs/compaction-plan.md)
+- [Theme setup and troubleshooting](docs/theme.md)
