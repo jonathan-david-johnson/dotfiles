@@ -202,6 +202,21 @@ export default function modelThinkingPicker(pi: ExtensionAPI) {
 				refreshStatus();
 
 				let filter = "";
+
+				// SelectList.setFilter only matches prefixes of "provider/id", so rebuild the
+				// list with a substring match on the id and the model name instead.
+				function applyFilter() {
+					const q = filter.toLowerCase();
+					const items = (showAll ? allItems : subsetItems).filter((it) =>
+						`${it.value} ${it.description ?? ""}`.toLowerCase().includes(q),
+					);
+					list = makeList(items);
+					wireList();
+					layout();
+					refreshStatus();
+					tui.requestRender();
+				}
+
 				return {
 					render: (w) => container.render(w),
 					invalidate: () => {
@@ -211,13 +226,9 @@ export default function modelThinkingPicker(pi: ExtensionAPI) {
 					handleInput: (data) => {
 						if (matchesKey(data, Key.tab) && hasSubset) {
 							showAll = !showAll;
-							list = makeList(showAll ? allItems : subsetItems);
 							filter = "";
-							wireList();
 							setTitle();
-							layout();
-							refreshStatus();
-							tui.requestRender();
+							applyFilter();
 							return;
 						}
 						if (matchesKey(data, Key.left)) {
@@ -231,17 +242,13 @@ export default function modelThinkingPicker(pi: ExtensionAPI) {
 						if (matchesKey(data, Key.backspace)) {
 							if (filter.length > 0) {
 								filter = filter.slice(0, -1);
-								list.setFilter(filter);
-								refreshStatus();
-								tui.requestRender();
+								applyFilter();
 							}
 							return;
 						}
 						if (data.length === 1 && data.charCodeAt(0) >= 32) {
 							filter += data;
-							list.setFilter(filter);
-							refreshStatus();
-							tui.requestRender();
+							applyFilter();
 							return;
 						}
 						list.handleInput(data);
