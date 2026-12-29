@@ -1,2 +1,5 @@
 [include]
 	path = config.local
+
+[includeIf "gitdir:~/code/onecowstanding.com/"]
+	path = config.ocs
