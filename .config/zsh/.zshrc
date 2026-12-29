@@ -1,3 +1,6 @@
+# Linux (Omarchy) has its own config.
+if [[ $OSTYPE == linux* ]]; then source "$ZDOTDIR/linux.zshrc"; return; fi
+
 HISTFILE="$HOME/.zsh_history"
 ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/.zcompdump-${ZSH_VERSION}"
 mkdir -p "${ZSH_COMPDUMP:h}"

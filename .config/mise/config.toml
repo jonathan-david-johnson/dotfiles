@@ -1,0 +1,14 @@
+# Global mise tools, shared across machines.
+# Language servers for editors.
+# TypeScript itself comes from each project's node_modules (TS 7 projects use its
+# native server; older ones go through typescript-language-server).
+# Java's jdtls is installed with the OS package manager. jdtls 1.63+ needs JDK 25:
+#   Arch: pacman -S jdk25-openjdk && archlinux-java set java-25-openjdk; yay -S jdtls
+#   macOS: brew install jdtls (pulls in a current OpenJDK)
+
+[tools]
+"npm:typescript-language-server" = "latest"
+"npm:pyright" = "latest"
+"npm:bash-language-server" = "latest"
+shellcheck = "latest" # bash-language-server uses it for diagnostics
+lua-language-server = "latest"
