@@ -45,6 +45,7 @@
 .pi/agent/settings.json
 .pi/agent/mcp.json
 .pi/agent/extensions/clarity.ts
+.pi/agent/extensions/otel-usage.ts
 .pi/agent/crashes.json
 .pi/agent/mcp.json.snapshot-*
 .pi/agent/models-store.json
