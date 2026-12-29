@@ -1,8 +1,12 @@
 # Improve Pi compaction and replay saved sessions
 
-**Status:** Planned. Offline replay verified on Pi 1.11.0. No runtime changes yet.
+**Status:** Deployed to a new Pi 1.11.0 build slot from core commit `1de70db79`. Blank-summary rejection records usage from the rejected response and any successful split history. The telemetry extension is updated separately. Restart existing Pi sessions to load the changes.
 
-Keep the end of long tool results so the summarizer can see a final error or test verdict. Reject blank summaries before they replace useful context. Measure failures and how much context compaction frees. Leave the cut point, recent-history budget, prompts, queues and retry policy unchanged.
+Independent review found pre-existing usage-accounting gaps on other failure, cancellation and provider-retry paths. The telemetry extension also exports some free-form provider errors and usage notes. These issues are not fixed by this deployment.
+
+**Decision:** Drop the head-and-tail excerpt change for now. The replay showed both lost and gained potentially relevant text, but did not establish a summary-quality benefit. Keep the excerpt experiment and private diffs for possible local review; do not include the change in the candidate.
+
+Reject blank summaries before they replace useful context. Measure compaction outcomes. Leave serialization, the cut point, recent-history budget, prompts, queues and retry policy unchanged.
 
 ## Who should implement it
 
@@ -27,25 +31,27 @@ These counts establish feasibility, not summary quality. The check did not save 
 4. Run `prepareCompaction` with the same settings on each side. Require the baseline to reproduce the saved `firstKeptEntryId` and split status. Investigate mismatches before comparing results. If historical focus instructions are unknown, use no focus on both sides and note the limitation.
 5. Run `compact` with a stub `streamFn` that captures each summarizer request and returns fixed, nonblank text and usage. Never execute recorded tools. Save normalized prompt text, call order, retained entry IDs, file lists and summary acceptance locally. Strip only volatile values such as timestamps. Run the baseline twice; the normalized outputs must match.
 
-## 2. Make two test-first core changes
+## 2. Make the test-first core change
 
-**Tool excerpts.** Extend `test/compaction-serialization.test.ts` before changing `src/core/compaction/utils.ts`. Keep results of up to 2,000 characters intact. For longer results, keep the first 1,000 and last 1,000, separated by a marker with the actual omitted count. Respect Unicode boundaries. Keep the total source-text budget at 2,000, not 2,000 per side.
+**Deferred experiment — do not implement in this candidate.** Extend `test/compaction-serialization.test.ts` before changing `src/core/compaction/utils.ts`. Keep results of up to 2,000 characters intact. For longer results, keep the first 1,000 and last 1,000, separated by a marker with the actual omitted count. Respect Unicode boundaries. Keep the total source-text budget at 2,000, not 2,000 per side.
 
 Test lengths 1,999, 2,000 and 2,001; emoji at both cuts; and a long log with a unique command header and final failure. Assert both survive, the omitted middle does not, and no text overlaps. Include a counterexample with evidence just after character 1,000: splitting the budget can lose useful details too.
 
-**Blank summaries.** Add failing tests for `src/core/compaction/compaction.ts`. Check each model-generated history or turn-prefix result before adding headings, file lists or a previous summary. Reject empty and whitespace-only text, including a blank second response after a valid first one. Do not reject a legitimately skipped history call. Preserve existing error, cancellation, tool-call and output-limit handling.
+**Blank summaries.** Preserve usage accounting for rejected model responses, including both calls when the second split-turn response is blank. Add failing tests for `src/core/compaction/compaction.ts`. Check each model-generated history or turn-prefix result before adding headings, file lists or a previous summary. Reject empty and whitespace-only text, including a blank second response after a valid first one. Do not reject a legitimately skipped history call. Preserve existing error, cancellation, tool-call and output-limit handling.
 
 Exercise manual and automatic compaction through `test/suite/agent-session-compaction.test.ts`. A rejected result must not append a checkpoint or replace the prior summary. Verify a subsequent valid attempt can succeed. Run the branch-summary tests too: `branch-summarization.ts` shares serialization and validation helpers. Document any intentional change to that path.
 
 ## 3. Replay the candidate and inspect the diff
 
+The excerpt comparison below records the deferred experiment. For the current blank-summary-only candidate, the valid replay requests should match the baseline unchanged.
+
 Repeat step 1 against the candidate. Use `diff -u` on each normalized request separately. Review the ordinary history, split history and split prefix. Do not compare raw session files or require generated prose to match byte for byte.
 
 | Check | Pass condition |
 |---|---|
-| Valid replay | Same branch, cut, retained messages, file lists and call order. Only long tool excerpts and their omission markers change in the prompts. |
+| Valid replay | Same branch, cut, retained messages, file lists, call order and prompts. |
 | Failure replay | With a blank stub, the baseline accepts the empty output and the candidate rejects it. No partial checkpoint is installed. |
-| Evidence | The synthetic header and final failure reach the summarizer. Inspect real excerpts for lost diagnostics or constraints. If the tradeoff is poor, revise or drop the excerpt change independently. |
+| Deferred excerpt experiment | Keep its private diffs for possible local review; it is not part of the candidate. |
 | Repeat compaction | A synthetic second compaction preserves the previous summary and the correct retained history. |
 
 **Optional quality check:** With approval, use redacted copies and the same model, settings and focus for both versions. Define expected facts before running: task, constraints, failed test, changed files and next step. Compare each summary against those facts, including invented claims. Repeat ambiguous cases to distinguish sampling variation from a regression. A prompt diff shows what the model could see, not what it remembered.
@@ -58,6 +64,7 @@ Record duration, trigger, outcome, a bounded failure category and available toke
 
 ## 5. Review before rollout
 
-- [ ] Run changed tests and relevant compaction, queue, cancellation and branch-summary regressions. Run `npm run check` at the source root per its development rules.
-- [ ] Give `reviewer-astra` the code diff, test results and a sanitized before/after table. Report lost evidence as well as gains. Delete private replay artifacts after review.
-- [ ] Stop for approval before deployment. Confirm the approved changes are in the source used by `pi_safe_upgrade --execute`. Follow the [build and rollback notes](../AGENTS.md#the-pi-executable), restart Pi and smoke-test on a disposable session. If validation fails, restore the previous slot and revert the telemetry change separately.
+- [x] Run changed tests and relevant compaction, queue, cancellation and branch-summary regressions. Run `npm run check` at the source root per its development rules.
+- [x] Give `reviewer-astra` the code diff, test results and a sanitized before/after table. Keep private replay artifacts in the Git-ignored local scratch directory at the user's request.
+- [x] Obtain approval, commit the reviewed core changes, build a separate slot and smoke-test a disposable session. `pi_safe_upgrade --execute` would skip a build when the source is current, so this deployment switched the link manually after validation.
+- [ ] Restart existing Pi sessions so they load the new slot and telemetry extension.
