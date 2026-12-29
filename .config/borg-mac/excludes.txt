@@ -36,3 +36,6 @@ sh:**/.cache
 # Remove this line if/when that's fixed and the app stops leaking, rather
 # than letting a special-case outlive its reason.
 sh:**/Library/Containers/com.jdj.pocketradio/Data/tmp
+
+# OneDrive "The Herd - Documents" mirror (rclone copy, 2026-12-10). The cloud is the source of truth; ~56 GB.
+sh:**/Documents/OCS/the-herd-onedrive
