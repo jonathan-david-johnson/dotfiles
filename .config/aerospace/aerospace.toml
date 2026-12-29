@@ -1,13 +1,19 @@
 config-version = 2
 
-start-at-login = true
+start-at-login = false
 after-login-command = []
 after-startup-command = [
   'exec-and-forget borders active_color=0xff7aa2f7 inactive_color=0xff414868 width=6.0'
 ]
 
 # Move the mouse pointer to the newly focused monitor
-on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+on-focused-monitor-changed = [
+  'move-mouse monitor-lazy-center',
+  'exec-and-forget open -g "swiftbar://refreshplugin?name=aerospace"',
+]
+
+# Refresh the SwiftBar workspace indicator (swiftbar/aerospace.10s.sh)
+exec-on-workspace-change = ['/bin/bash', '-c', 'open -g "swiftbar://refreshplugin?name=aerospace"']
 
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
@@ -74,7 +80,13 @@ ctrl-alt-cmd-shift-8 = 'move-node-to-workspace 8'
 ctrl-alt-cmd-shift-9 = 'move-node-to-workspace 9'
 
 ctrl-alt-cmd-tab = 'workspace-back-and-forth'
-ctrl-alt-cmd-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+# Monitors. (Raycast's ctrl-alt-cmd-left/right also moves a floating window.)
+cmd-shift-m = 'move-workspace-to-monitor --wrap-around next'
+cmd-shift-comma = 'move-node-to-monitor --wrap-around next --focus-follows-window'
+
+# Re-pin apps to their workspaces (e.g. after a monitor is unplugged)
+ctrl-alt-cmd-r = 'exec-and-forget ~/dotfiles/.config/aerospace/snap-apps.sh'
 
 # Enter service mode
 ctrl-alt-cmd-shift-semicolon = 'mode service'
@@ -85,78 +97,57 @@ r = ['flatten-workspace-tree', 'mode main']   # reset layout
 f = ['layout floating tiling', 'mode main']   # toggle float
 backspace = ['close-all-windows-but-current', 'mode main']
 
-# Floating by default for apps that tile badly
-[[on-window-detected]]
-if.app-id = 'com.apple.systempreferences'
-run = 'layout floating'
+# No auto-tiling: every window floats so you position it yourself.
+# Apps below are also pinned to a workspace. `check-further-callbacks`
+# lets the catch-all rule at the bottom run after them.
 
 [[on-window-detected]]
-if.app-id = 'com.apple.finder'
-run = 'layout floating'
+if.app-id = 'dev.herdr.app'
+run = 'move-node-to-workspace 1'
+check-further-callbacks = true
 
 [[on-window-detected]]
-if.app-id = 'com.apple.calculator'
-run = 'layout floating'
-
-# Utilities, menu bar apps, and password/VPN windows that tile badly
-[[on-window-detected]]
-if.app-id = 'com.1password.1password'
-run = 'layout floating'
+if.app-id = 'com.anthropic.claudefordesktop'
+run = 'move-node-to-workspace 1'
+check-further-callbacks = true
 
 [[on-window-detected]]
-if.app-id = 'com.electron.wispr-flow'
-run = 'layout floating'
+if.app-id = 'com.google.Chrome'
+run = 'move-node-to-workspace 2'
+check-further-callbacks = true
 
 [[on-window-detected]]
-if.app-id = 'us.zoom.xos'
-run = 'layout floating'
+if.app-id = 'md.obsidian'
+run = 'move-node-to-workspace 3'
+check-further-callbacks = true
 
 [[on-window-detected]]
-if.app-id = 'com.apple.ActivityMonitor'
-run = 'layout floating'
+if.app-id = 'com.microsoft.Outlook'
+run = 'move-node-to-workspace 4'
+check-further-callbacks = true
 
 [[on-window-detected]]
-if.app-id = 'org.pqrs.Karabiner-Elements.Settings'
-run = 'layout floating'
+if.app-id = 'com.tinyspeck.slackmacgap'
+run = 'move-node-to-workspace 4'
+check-further-callbacks = true
 
 [[on-window-detected]]
-if.app-id = 'org.pqrs.Karabiner-EventViewer'
-run = 'layout floating'
+if.app-id = 'com.apple.MobileSMS'
+run = 'move-node-to-workspace 5'
+check-further-callbacks = true
 
 [[on-window-detected]]
-if.app-id = 'eu.exelban.Stats'
-run = 'layout floating'
+if.app-id = 'com.spotify.client'
+run = 'move-node-to-workspace 5'
+check-further-callbacks = true
 
-[[on-window-detected]]
-if.app-id = 'io.tailscale.ipn.macsys'
-run = 'layout floating'
-
-[[on-window-detected]]
-if.app-id = 'ch.protonvpn.mac'
-run = 'layout floating'
-
-[[on-window-detected]]
-if.app-id = 'com.wireguard.macos'
-run = 'layout floating'
-
-[[on-window-detected]]
-if.app-id = 'com.nextcloud.desktopclient'
-run = 'layout floating'
-
-[[on-window-detected]]
-if.app-id = 'com.logi.optionsplus'
-run = 'layout floating'
-
-[[on-window-detected]]
-if.app-id = 'Jonathan-David-Johnson.KCRW-MenuBar-Player'
-run = 'layout floating'
-
-[[on-window-detected]]
-if.app-id = 'com.jdj.pocketradio'
-run = 'layout floating'
-
-# Agent-driven Chrome (copy of Chrome with its own bundle ID, see ~/.pi/scripts/rebuild-chrome-agent.sh)
-# always opens on workspace 9 so it stays out of the way.
+# Agent-driven Chrome (see ~/.pi/scripts/rebuild-chrome-agent.sh), kept out of the way
 [[on-window-detected]]
 if.app-id = 'com.jdj.chrome-agent'
 run = 'move-node-to-workspace 9'
+check-further-callbacks = true
+
+# Catch-all: float everything else. Must stay last.
+[[on-window-detected]]
+if = 'true'
+run = 'layout floating'
