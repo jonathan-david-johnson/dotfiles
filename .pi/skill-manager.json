@@ -1,0 +1,6 @@
+{
+  "enable": [
+    "documentation-style",
+    "new-pi-session"
+  ]
+}
