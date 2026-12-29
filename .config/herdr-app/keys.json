@@ -4,7 +4,6 @@
     "cmd-h": "app.hide",
     "cmd-alt-h": "app.hide_others",
     "cmd-t": "tab.new",
-    "cmd-w": "tab.close",
     "ctrl-tab": "tab.next",
     "ctrl-shift-tab": "tab.prev",
     "cmd-shift-]": "tab.next",
@@ -70,5 +69,49 @@
     "cmd-left": "send:\u0001",
     "cmd-right": "send:\u0005",
     "cmd-backspace": "send:\u0015"
+  },
+  "mod:file-editor": {
+    "cmd-s": "file-editor.save",
+    "ctrl-w": "file-editor.close",
+    "cmd-w": "file-editor.close",
+    "cmd-f": "file-editor.find",
+    "cmd-alt-f": "file-editor.replace",
+    "cmd-g": "file-editor.find-next",
+    "cmd-shift-g": "file-editor.find-prev",
+    "escape": "file-editor.escape",
+    "cmd-shift-v": "file-editor.preview",
+    "ctrl-shift-v": "file-editor.preview",
+    "cmd-b": "file-editor.bold",
+    "cmd-i": "file-editor.italic",
+    "cmd-e": "file-editor.code",
+    "cmd-k": "file-editor.link",
+    "cmd-shift-x": "file-editor.strike",
+    "cmd-shift-8": "file-editor.bullets",
+    "cmd-shift-7": "file-editor.numbers",
+    "cmd-shift-9": "file-editor.tasks",
+    "cmd-/": "file-editor.comment",
+    "alt-up": "file-editor.line-up",
+    "alt-down": "file-editor.line-down",
+    "cmd-shift-d": "file-editor.duplicate",
+    "cmd-d": "file-editor.next-same",
+    "alt-f3": "file-editor.next-change",
+    "alt-shift-f3": "file-editor.prev-change",
+    "cmd-\\": "file-editor.split-right",
+    "cmd-alt-\\": "file-editor.other-side"
+  },
+  "mod:file-editor > Input": {
+    "cmd-f": "file-editor.find",
+    "ctrl-w": "file-editor.close",
+    "cmd-w": "file-editor.close",
+    "cmd-shift-v": "file-editor.preview",
+    "cmd-\\": "file-editor.split-right",
+    "cmd-alt-\\": "file-editor.other-side",
+    "ctrl-shift-v": "file-editor.preview"
+  },
+  "mod:file-explorer": {
+    "cmd-z": "file-explorer.undo",
+    "cmd-alt-c": "file-explorer.copy-path",
+    "cmd-alt-shift-c": "file-explorer.copy-relative-path",
+    "cmd-backspace": "file-explorer.delete"
   }
 }
