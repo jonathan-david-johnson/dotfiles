@@ -13,6 +13,8 @@ export interface AgentConfig {
 	description: string;
 	tools?: string[];
 	model?: string;
+	/** Models a caller may choose per call (frontmatter `models`, comma-separated). The default `model` is always allowed. */
+	models?: string[];
 	systemPrompt: string;
 	source: "user" | "project";
 	filePath: string;
@@ -60,11 +62,17 @@ function loadAgentsFromDir(dir: string, source: "user" | "project"): AgentConfig
 			.map((t: string) => t.trim())
 			.filter(Boolean);
 
+		const models = frontmatter.models
+			?.split(",")
+			.map((m: string) => m.trim())
+			.filter(Boolean);
+
 		agents.push({
 			name: frontmatter.name,
 			description: frontmatter.description,
 			tools: tools && tools.length > 0 ? tools : undefined,
 			model: frontmatter.model,
+			models: models && models.length > 0 ? models : undefined,
 			systemPrompt: body,
 			source,
 			filePath,
