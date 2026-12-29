@@ -1,0 +1,35 @@
+{
+  "defaultTier": "mid",
+  "tiers": {
+    "low": {
+      "anthropic": {
+        "model": "anthropic/claude-haiku-5-5",
+        "thinking": "high"
+      },
+      "openai-codex": {
+        "model": "openai-codex/gpt-6-luna",
+        "thinking": "high"
+      }
+    },
+    "mid": {
+      "anthropic": {
+        "model": "anthropic/claude-sonnet-5-5",
+        "thinking": "high"
+      },
+      "openai-codex": {
+        "model": "openai-codex/gpt-6.1-terra",
+        "thinking": "high"
+      }
+    },
+    "high": {
+      "anthropic": {
+        "model": "anthropic/claude-opus-5-5",
+        "thinking": "high"
+      },
+      "openai-codex": {
+        "model": "openai-codex/gpt-6.1-sol",
+        "thinking": "high"
+      }
+    }
+  }
+}
