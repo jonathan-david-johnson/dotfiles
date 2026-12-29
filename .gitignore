@@ -23,6 +23,7 @@
 .config/claude/settings.json
 .config/claude/settings.local.json
 .config/tmux/plugins/
+.config/tmux/local.conf
 .config/pocket-radio/
 .config/borg/
 .config/op/

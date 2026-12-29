@@ -1,5 +1,5 @@
-# Linux (Omarchy) has its own config.
-if [[ $OSTYPE == linux* ]]; then source "$ZDOTDIR/linux.zshrc"; return; fi
+# Omarchy has its own config. .zshenv sets OMARCHY_PATH there.
+if [[ -n $OMARCHY_PATH ]]; then source "$ZDOTDIR/omarchy.zshrc"; return; fi
 
 HISTFILE="$HOME/.zsh_history"
 ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/.zcompdump-${ZSH_VERSION}"

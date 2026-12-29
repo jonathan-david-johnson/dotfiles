@@ -1,4 +1,4 @@
-# Shared across all machines. Machine-specific settings go in .zshrc.local (gitignored).
+# For Omarchy machines. Machine-specific settings go in .zshrc.local (gitignored).
 
 # --- History & options ------------------------------------------------------
 ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/.zcompdump-${ZSH_VERSION}"

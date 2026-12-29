@@ -2,7 +2,9 @@
 # Symlink dotfiles into $HOME. Safe to re-run.
 # Existing files are moved to <name>.bak.<timestamp> before linking.
 #
-# Usage: ./install.sh [-n]   (-n = dry run)
+# Usage: ./install.sh [-n] [--shell-only]
+#   -n            dry run
+#   --shell-only  link zsh, starship, fzf, tmux, and git only (used on pop)
 
 set -euo pipefail
 
@@ -10,7 +12,14 @@ DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OS="$(uname -s)" # Linux | Darwin
 STAMP="$(date +%Y%m%d%H%M%S)"
 DRY=0
-[[ "${1:-}" == "-n" ]] && DRY=1
+SHELL_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    -n) DRY=1 ;;
+    --shell-only) SHELL_ONLY=1 ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
 
 run() { if ((DRY)); then echo "  would: $*"; else "$@"; fi; }
 short() { echo "${1/#$HOME/\~}"; }
@@ -92,13 +101,22 @@ merge_json() {
 link .zshenv
 link .config/zsh
 link .config/fzf
-if [[ "$OS" == Linux ]]; then
-  link .config/starship.linux.toml .config/starship.toml
+if [[ -d /usr/share/omarchy ]]; then
+  link .config/starship.omarchy.toml .config/starship.toml
 else
   link .config/starship.toml
 fi
-link .config/mise
 retire .zshrc # unused: .zshenv sets ZDOTDIR=~/.config/zsh
+
+if ((SHELL_ONLY)); then
+  link .config/tmux
+  link .config/git
+  retire .tmux.conf # tmux would load it as well as ~/.config/tmux/tmux.conf
+  retire .gitconfig # git would let it override ~/.config/git/config
+  exit 0
+fi
+
+link .config/mise
 
 # --- pi ---------------------------------------------------------------------
 # ~/.pi/agent stays a real directory: auth, sessions, caches, and Omarchy's
